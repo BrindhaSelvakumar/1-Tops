@@ -1,7 +1,7 @@
 @echo off
 REM ==============================================================
 REM Cadence Xcelium - RISC-V Core Compile & Simulate Script
-REM Run from the rtl\risc\ directory
+REM Run from the risc\ directory
 REM ==============================================================
 
 xrun -compile ^

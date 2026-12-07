@@ -19,17 +19,23 @@ module m_extension_unit (
     wire [31:0] a_abs = a_neg ? (32'd0 - a) : a;
     wire [31:0] b_abs = b_neg ? (32'd0 - b) : b;
 
-    wire [31:0] udiv = (b_abs == 32'd0) ? 32'hFFFFFFFF : (a_abs / b_abs);
-    wire [31:0] urem = (b_abs == 32'd0) ? a_abs : (a_abs % b_abs);
+    wire        div_overflow = (a == 32'h80000000) && (b == 32'hFFFFFFFF);
+    wire [31:0] safe_b_abs   = (b_abs == 32'd0) ? 32'd1 : b_abs;
+    wire [31:0] safe_b       = (b == 32'd0)     ? 32'd1 : b;
+
+    wire [31:0] udiv = (b_abs == 32'd0) ? 32'hFFFFFFFF : (a_abs / safe_b_abs);
+    wire [31:0] urem = (b_abs == 32'd0) ? a_abs        : (a_abs % safe_b_abs);
 
     wire        quot_neg   = a_neg ^ b_neg;
-    wire [31:0] div_signed = (b == 32'd0) ? 32'hFFFFFFFF :
-                             quot_neg     ? (32'd0 - udiv) : udiv;
-    wire [31:0] rem_signed = (b == 32'd0) ? a :
-                             a_neg        ? (32'd0 - urem) : urem;
+    wire [31:0] div_signed = (b == 32'd0)   ? 32'hFFFFFFFF :
+                             div_overflow   ? 32'h80000000 :
+                             quot_neg       ? (32'd0 - udiv) : udiv;
+    wire [31:0] rem_signed = (b == 32'd0)   ? a :
+                             div_overflow   ? 32'd0 :
+                             a_neg          ? (32'd0 - urem) : urem;
 
-    wire [31:0] div_unsigned = (b == 32'd0) ? 32'hFFFFFFFF : (a / b);
-    wire [31:0] rem_unsigned = (b == 32'd0) ? a            : (a % b);
+    wire [31:0] div_unsigned = (b == 32'd0) ? 32'hFFFFFFFF : (a / safe_b);
+    wire [31:0] rem_unsigned = (b == 32'd0) ? a            : (a % safe_b);
 
     always @(*) begin
         busy   = 1'b0;

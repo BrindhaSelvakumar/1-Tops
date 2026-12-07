@@ -6,7 +6,9 @@ module fetch_stage_tb;
   reg rst_n;
 
   reg branch_taken;
+  reg jump;
   reg [31:0] branch_target;
+  reg [31:0] jump_target;
   reg stall_all;
 
   wire [31:0] IHADDR;
@@ -27,7 +29,9 @@ module fetch_stage_tb;
     .rst_n(rst_n),
 
     .branch_taken(branch_taken),
+    .jump(jump),
     .branch_target(branch_target),
+    .jump_target(jump_target),
 
     .stall_all(stall_all),
 
@@ -71,7 +75,7 @@ module fetch_stage_tb;
   property pc_internal_inc;
     @(posedge clk)
     disable iff (!rst_n || !past_valid)
-    $past(IHREADY && !stall_all && !branch_taken)
+    $past(IHREADY && !stall_all && !branch_taken && !jump)
     |-> (dut.pc == $past(dut.pc) + 32'd4);
   endproperty
 
@@ -81,8 +85,8 @@ module fetch_stage_tb;
   property redirect_check;
     @(posedge clk)
     disable iff (!rst_n || !past_valid)
-    $past(IHREADY && !stall_all && branch_taken)
-    |-> (dut.pc == $past(branch_target));
+    $past(IHREADY && !stall_all && (jump || branch_taken))
+    |-> (dut.pc == ($past(jump) ? $past(jump_target) : $past(branch_target)));
   endproperty
 
   assert property (redirect_check)
@@ -91,7 +95,7 @@ module fetch_stage_tb;
   property stall_check;
     @(posedge clk)
     disable iff (!rst_n || !past_valid)
-    $past(stall_all && !branch_taken)
+    $past(stall_all)
     |-> (dut.pc == $past(dut.pc));
   endproperty
 
@@ -161,7 +165,9 @@ module fetch_stage_tb;
   initial begin
     rst_n         = 1'b0;
     branch_taken  = 1'b0;
+    jump          = 1'b0;
     branch_target = 32'h0000_0000;
+    jump_target   = 32'h0000_0000;
     stall_all     = 1'b0;
     IHREADY       = 1'b1;
     IHRDATA       = 32'h0000_0013;
@@ -189,11 +195,11 @@ module fetch_stage_tb;
     // NORMAL
     repeat (4) @(negedge clk);
 
-    // JUMP REDIRECT CASE (same interface as branch)
-    branch_target = 32'h0001_0200;
-    branch_taken  = 1'b1;
+    // JUMP REDIRECT CASE
+    jump_target = 32'h0001_0200;
+    jump        = 1'b1;
     @(negedge clk);
-    branch_taken  = 1'b0;
+    jump        = 1'b0;
 
     // NORMAL
     repeat (3) @(negedge clk);

@@ -34,8 +34,10 @@ module risc_core_top (
     wire ex_jump;
     wire ex_m_ext;
 
-    wire stall_hazard = !hazard_pc_write | !hazard_if_id_write;
-    wire stall_front = stall_mem | ex_m_unit_busy | !IHREADY | stall_hazard;
+    wire ex_hold       = ex_m_unit_busy | !IHREADY;
+    wire stall_backend = stall_mem | ex_hold;
+    wire stall_hazard  = !hazard_pc_write | !hazard_if_id_write;
+    wire stall_front   = stall_backend | stall_hazard;
 
     wire [31:0] wb_write_data;
     wire [4:0]  wb_rd_addr;
@@ -47,7 +49,7 @@ module risc_core_top (
     wire        ex_branch_taken;
 
     wire flush;
-    assign flush = (ex_branch_taken | ex_jump) & !stall_mem & !ex_m_unit_busy & IHREADY;
+    assign flush = (ex_branch_taken | ex_jump) & !stall_backend;
 
     fetch_stage IF_INST (
         .clk(clk),
@@ -120,7 +122,7 @@ module risc_core_top (
     id_ex_reg PIPE_ID_EX (
         .clk(clk), .rst_n(rst_n),
         .flush(flush),
-        .stall(stall_mem | ex_m_unit_busy | !IHREADY),
+        .stall(stall_backend),
         .pc_in(id_pc), .pc_out(ex_pc),
         .read_data1_in(id_rdata1), .read_data1_out(ex_r1),
         .read_data2_in(id_rdata2), .read_data2_out(ex_r2),
@@ -180,7 +182,7 @@ module risc_core_top (
 
     ex_mem_reg PIPE_EX_MEM (
         .clk(clk), .rst_n(rst_n),
-        .stall(stall_mem),
+        .stall(stall_backend),
         .reg_write_in(ex_reg_write),    .reg_write_out(mem_reg_write),
         .mem_to_reg_in(ex_mem_to_reg),  .mem_to_reg_out(mem_to_reg_ctrl),
         .mem_read_in(ex_mem_read),      .mem_read_out(mem_mem_read),
@@ -198,6 +200,7 @@ module risc_core_top (
         .clk(clk), .rst_n(rst_n),
         .addr(mem_alu_result), .write_data(mem_write_data),
         .funct3(mem_f3), .mem_read(mem_mem_read), .mem_write(mem_mem_write),
+        .backend_hold(ex_hold),
         .DHADDR(DHADDR), .DHWDATA(DHWDATA), .DHWRITE(DHWRITE),
         .DHSIZE(DHSIZE), .DHTRANS(DHTRANS),
         .DHREADY(DHREADY), .DHRDATA(DHRDATA),
@@ -209,7 +212,7 @@ module risc_core_top (
 
     mem_wb_reg PIPE_MEM_WB (
         .clk(clk), .rst_n(rst_n),
-        .stall(stall_mem),
+        .stall(stall_backend),
         .reg_write_in(mem_reg_write),     .reg_write_out(wb_reg_write_en),
         .mem_to_reg_in(mem_to_reg_ctrl),  .mem_to_reg_out(wb_to_reg_ctrl),
         .mem_read_data_in(mem_read_data), .mem_read_data_out(wb_mem_data),

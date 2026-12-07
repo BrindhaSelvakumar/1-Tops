@@ -209,6 +209,7 @@ module soc_top #(
     .HREADY_ISRAM(1'b1),
     .HREADY_DSRAM(dhready_dsram),
     .HREADY_APB(dhready_apb),
+    .HRESP_APB(dhresp_apb),
 
     .HRDATA(dhrdata),
     .HREADY(dhready_bus),

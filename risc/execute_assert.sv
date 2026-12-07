@@ -393,7 +393,11 @@ module execute_stage_assertions (
     property p26_invalid_branch;
         branch_ctrl &&
         (funct3 != 3'b000) &&
-        (funct3 != 3'b001)
+        (funct3 != 3'b001) &&
+        (funct3 != 3'b100) &&
+        (funct3 != 3'b101) &&
+        (funct3 != 3'b110) &&
+        (funct3 != 3'b111)
         |-> !branch_taken;
     endproperty
 

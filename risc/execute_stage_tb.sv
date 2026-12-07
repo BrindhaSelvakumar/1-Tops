@@ -27,6 +27,7 @@ module execute_stage_tb;
 
     wire [31:0] final_result;
     wire [31:0] branch_target;
+    wire [31:0] jump_target;
     wire        branch_taken;
     wire        m_unit_busy;
     wire [31:0] fwd_rs2_out;
@@ -258,18 +259,17 @@ module execute_stage_tb;
         reset_inputs();
 
         jump_ctrl = 1;
-        alu_src_ctrl = 0; // JAL: alu_src = 0
+        op1_src = 2'b01; // JAL uses ex_pc + imm
+        alu_src_ctrl = 0;
         ex_pc = 32'h0000_1000;
         imm = 32'd16;
 
         #10;
 
-        if (!branch_taken)
-            $error("JAL FAILED: branch_taken not asserted");
-        else if (branch_target !== 32'h0000_1010) // 0x1000 + 16
-            $error("JAL FAILED: expected target 0x1010, got %h", branch_target);
+        if (jump_target !== 32'h0000_1010) // 0x1000 + 16
+            $error("JAL FAILED: expected target 0x1010, got %h", jump_target);
         else
-            $display("  PASS: JAL target = %h", branch_target);
+            $display("  PASS: JAL target = %h", jump_target);
     end
     endtask
 
@@ -280,7 +280,8 @@ module execute_stage_tb;
         reset_inputs();
 
         jump_ctrl = 1;
-        alu_src_ctrl = 1; // JALR: alu_src = 1
+        op1_src = 2'b00; // JALR uses rs1 + imm
+        alu_src_ctrl = 1;
         funct3 = 3'b000;
 
         rdata1 = 32'h0000_2001; // odd address
@@ -289,12 +290,10 @@ module execute_stage_tb;
         #10;
 
         // JALR target = (rs1 + imm) & ~1 = (0x2001 + 4) & 0xFFFFFFFE = 0x2004
-        if (!branch_taken)
-            $error("JALR FAILED: branch_taken not asserted");
-        else if (branch_target !== 32'h0000_2004)
-            $error("JALR FAILED: expected target 0x2004, got %h", branch_target);
+        if (jump_target !== 32'h0000_2004)
+            $error("JALR FAILED: expected target 0x2004, got %h", jump_target);
         else
-            $display("  PASS: JALR target = %h", branch_target);
+            $display("  PASS: JALR target = %h", jump_target);
     end
     endtask
 

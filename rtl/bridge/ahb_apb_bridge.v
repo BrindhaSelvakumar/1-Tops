@@ -77,7 +77,8 @@ module ahb_apb_bridge (
 
             // Capture address-phase signals (addr, write, psel) when valid
             if ((state == ST_IDLE && ahb_valid) ||
-                (state == ST_ACCESS && transfer_done && ahb_valid)) begin
+                (state == ST_ACCESS && transfer_done && ahb_valid) ||
+                (state == ST_ERROR && ahb_valid)) begin
                 addr_latched  <= HADDR;
                 write_latched <= HWRITE;
                 psel_latched  <= psel_from_decoder;
@@ -109,7 +110,7 @@ module ahb_apb_bridge (
             end
 
             ST_ERROR: begin
-                next_state = ST_IDLE;
+                next_state = ahb_valid ? ((|psel_from_decoder) ? ST_SETUP : ST_ERROR) : ST_IDLE;
             end
 
             default: begin

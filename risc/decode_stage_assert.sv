@@ -78,13 +78,17 @@ assert property (
 // Load-use hazard stall
 ////////////////////////////////////////////////////////
 
+wire [6:0] opc = instr[6:0];
+wire use_rs1 = (opc != 7'b0110111) && (opc != 7'b0010111) && (opc != 7'b1101111);
+wire use_rs2 = (opc == 7'b0110011) || (opc == 7'b0100011) || (opc == 7'b1100011);
+
 assert property (
     @(posedge clk)
     disable iff (!rst_n)
     (ex_mem_read &&
      (ex_rd_addr != 5'd0) &&
-     ((ex_rd_addr == rs1_addr) ||
-      (ex_rd_addr == rs2_addr)))
+     ((use_rs1 && (ex_rd_addr == rs1_addr)) ||
+      (use_rs2 && (ex_rd_addr == rs2_addr))))
     |->
     (!pc_write && !if_id_write && ctrl_mux_sel)
 );

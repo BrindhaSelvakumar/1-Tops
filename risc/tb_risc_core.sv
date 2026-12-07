@@ -44,41 +44,78 @@ module tb_risc_core;
     integer i;
 
     initial begin
+        for (i = 0; i < 1024; i = i + 1) begin
+            instr_mem[i] = 32'h0000_0013; // NOP
+            data_mem[i]  = 32'h0;
+        end
+
         $display("[TB] Loading program.mem");
         $readmemh("program.mem", instr_mem);
-
-        for (i = 0; i < 1024; i = i + 1)
-            data_mem[i] = 32'h0;
     end
 
     // -----------------------------
     // Instruction memory model
-    // Registered instruction return
+    // Registered instruction return (AHB-Lite IHTRANS[1] gated)
     // -----------------------------
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             IHRDATA <= 32'h0000_0013; // NOP
-        end else begin
+        end else if (IHTRANS[1] && IHREADY) begin
             IHRDATA <= instr_mem[IHADDR[11:2]];
         end
     end
 
     // -----------------------------
-    // Data memory model
-    // Zero-wait combinational read,
-    // synchronous write.
+    // Data memory model (AHB-Lite 2-phase:
+    // Address Phase latch -> Data Phase read/write)
     // -----------------------------
+    logic [9:0] ahb_daddr_lat;
+    logic [1:0] ahb_dboff_lat;
+    logic [2:0] ahb_dsize_lat;
+    logic       ahb_dvalid_lat;
+    logic       ahb_dwrite_lat;
+
     always @(*) begin
-        DHRDATA = data_mem[DHADDR[11:2]];
+        DHRDATA = data_mem[ahb_daddr_lat];
     end
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
+            ahb_daddr_lat  <= 10'd0;
+            ahb_dboff_lat  <= 2'b00;
+            ahb_dsize_lat  <= 3'b010;
+            ahb_dvalid_lat <= 1'b0;
+            ahb_dwrite_lat <= 1'b0;
             for (i = 0; i < 1024; i = i + 1)
                 data_mem[i] <= 32'h0;
-        end else begin
-            if (DHTRANS[1] && DHWRITE && DHREADY) begin
-                data_mem[DHADDR[11:2]] <= DHWDATA;
+        end else if (DHREADY) begin
+            ahb_dvalid_lat <= DHTRANS[1];
+            if (DHTRANS[1]) begin
+                ahb_daddr_lat <= DHADDR[11:2];
+                ahb_dboff_lat <= DHADDR[1:0];
+                ahb_dsize_lat <= DHSIZE;
+                ahb_dwrite_lat <= DHWRITE;
+            end
+
+            if (ahb_dvalid_lat && ahb_dwrite_lat) begin
+                case (ahb_dsize_lat)
+                    3'b010: data_mem[ahb_daddr_lat] <= DHWDATA;
+                    3'b001: begin
+                        if (ahb_dboff_lat[1])
+                            data_mem[ahb_daddr_lat][31:16] <= DHWDATA[15:0];
+                        else
+                            data_mem[ahb_daddr_lat][15:0]  <= DHWDATA[15:0];
+                    end
+                    3'b000: begin
+                        case (ahb_dboff_lat)
+                            2'b00: data_mem[ahb_daddr_lat][7:0]   <= DHWDATA[7:0];
+                            2'b01: data_mem[ahb_daddr_lat][15:8]  <= DHWDATA[7:0];
+                            2'b10: data_mem[ahb_daddr_lat][23:16] <= DHWDATA[7:0];
+                            2'b11: data_mem[ahb_daddr_lat][31:24] <= DHWDATA[7:0];
+                        endcase
+                    end
+                    default: data_mem[ahb_daddr_lat] <= DHWDATA;
+                endcase
             end
         end
     end
@@ -199,7 +236,8 @@ module tb_risc_core;
     initial begin
         wait(rst_n);
 
-        wait(test_done || test_failed || ($time > 50000));
+        while (!test_done && !test_failed && ($time < 50000))
+            @(posedge clk);
 
         $display("");
         $display("===== CORE FUNCTIONAL TEST RESULT =====");

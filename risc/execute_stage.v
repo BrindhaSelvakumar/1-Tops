@@ -57,8 +57,8 @@ module execute_stage (
 
     always @(*) begin
         case (op1_src)
-            2'b01: alu_in_a = ex_pc; 
-            2'b10: alu_in_a = 32'h00000000;    // for AUIPC / JAL
+            2'b01: alu_in_a = ex_pc;            // for AUIPC / JAL
+            2'b10: alu_in_a = 32'h00000000;     // for LUI (zero + imm)
             default: alu_in_a = fwd_rs1;
         endcase
     end

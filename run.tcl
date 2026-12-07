@@ -3,26 +3,26 @@ set_db library slow.lib
 
 read_hdl {
     rtl/soc_top.v
-    rtl/risc/risc_core_top.v
-    rtl/risc/fetch_stage.v
-    rtl/risc/decode_stage.v
-    rtl/risc/execute_stage.v
-    rtl/risc/memory_stage.v
-    rtl/risc/writeback_stage.v
-    rtl/risc/if_id_reg.v
-    rtl/risc/forwarding_unit.v
-    rtl/risc/alu_ctrl_32.v
-    rtl/risc/alu_32.v
-    rtl/risc/main_ctrl.v
-    rtl/risc/m_extension_unit.v
-    rtl/risc/id_ex_reg.v
-    rtl/risc/ex_mem_reg.v
-    rtl/risc/mem_wb_reg.v
-    rtl/risc/imm_gen.v
-    rtl/risc/register_f.v
-    rtl/risc/hazard_unit.v
-    rtl/risc/add_32.v
-    rtl/risc/prefix_adder_32.v
+    risc/risc_core_top.v
+    risc/fetch_stage.v
+    risc/decode_stage.v
+    risc/execute_stage.v
+    risc/memory_stage.v
+    risc/writeback_stage.v
+    risc/if_id_reg.v
+    risc/forwarding_unit.v
+    risc/alu_ctrl_32.v
+    risc/alu_32.v
+    risc/main_ctrl.v
+    risc/m_extension_unit.v
+    risc/id_ex_reg.v
+    risc/ex_mem_reg.v
+    risc/mem_wb_reg.v
+    risc/imm_gen.v
+    risc/register_f.v
+    risc/hazard_unit.v
+    risc/add_32.v
+    risc/prefix_adder_32.v
     rtl/ahbmemory/ahb_boot_rom.v
     rtl/ahbmemory/ahb_dbus_decoder.v
     rtl/ahbmemory/ahb_ibus_decoder.v

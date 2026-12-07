@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================
 # Cadence Xcelium - RISC-V Core Compile & Simulate Script
-# Run from the rtl/risc/ directory
+# Run from the risc/ directory
 # ==============================================================
 
 # --- Compile all RTL files ---

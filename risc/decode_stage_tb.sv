@@ -123,11 +123,16 @@ module decode_stage_tb;
   assert property (instr_fields_match)
     else $error("ASSERT_FAIL: decoded fields mismatch instruction bits");
 
+  wire [6:0] tb_opc = instr[6:0];
+  wire tb_use_rs1 = (tb_opc != 7'b0110111) && (tb_opc != 7'b0010111) && (tb_opc != 7'b1101111);
+  wire tb_use_rs2 = (tb_opc == 7'b0110011) || (tb_opc == 7'b0100011) || (tb_opc == 7'b1100011);
+
   property load_use_hazard_stalls;
     @(posedge clk)
     disable iff (!rst_n)
     (ex_mem_read && (ex_rd_addr != 5'd0) &&
-    ((ex_rd_addr == rs1_addr) || (ex_rd_addr == rs2_addr)))
+    ((tb_use_rs1 && (ex_rd_addr == rs1_addr)) ||
+     (tb_use_rs2 && (ex_rd_addr == rs2_addr))))
     |-> (!pc_write && !if_id_write && ctrl_mux_sel);
   endproperty
 

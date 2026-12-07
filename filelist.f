@@ -3,26 +3,26 @@
 // ==============================================================
 
 // RISC Core
-rtl/risc/prefix_adder_32.v
-rtl/risc/add_32.v
-rtl/risc/alu_32.v
-rtl/risc/alu_ctrl_32.v
-rtl/risc/imm_gen.v
-rtl/risc/register_f.v
-rtl/risc/main_ctrl.v
-rtl/risc/hazard_unit.v
-rtl/risc/forwarding_unit.v
-rtl/risc/m_extension_unit.v
-rtl/risc/fetch_stage.v
-rtl/risc/if_id_reg.v
-rtl/risc/decode_stage.v
-rtl/risc/id_ex_reg.v
-rtl/risc/execute_stage.v
-rtl/risc/ex_mem_reg.v
-rtl/risc/memory_stage.v
-rtl/risc/mem_wb_reg.v
-rtl/risc/writeback_stage.v
-rtl/risc/risc_core_top.v
+risc/prefix_adder_32.v
+risc/add_32.v
+risc/alu_32.v
+risc/alu_ctrl_32.v
+risc/imm_gen.v
+risc/register_f.v
+risc/main_ctrl.v
+risc/hazard_unit.v
+risc/forwarding_unit.v
+risc/m_extension_unit.v
+risc/fetch_stage.v
+risc/if_id_reg.v
+risc/decode_stage.v
+risc/id_ex_reg.v
+risc/execute_stage.v
+risc/ex_mem_reg.v
+risc/memory_stage.v
+risc/mem_wb_reg.v
+risc/writeback_stage.v
+risc/risc_core_top.v
 
 // AHB Memory Subsystem
 rtl/ahbmemory/ahb_boot_rom.v

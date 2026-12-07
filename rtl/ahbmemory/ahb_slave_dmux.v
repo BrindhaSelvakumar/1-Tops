@@ -20,6 +20,7 @@ module ahb_slave_dmux (
     input  wire        HREADY_ISRAM,
     input  wire        HREADY_DSRAM,
     input  wire        HREADY_APB,
+    input  wire [1:0]  HRESP_APB,
 
     output reg  [31:0] HRDATA,
     output reg         HREADY,
@@ -63,6 +64,7 @@ module ahb_slave_dmux (
         else if (sel_dphase[1]) begin
             HRDATA = HRDATA_APB;
             HREADY = HREADY_APB;
+            HRESP  = HRESP_APB;
         end
         else if (sel_dphase[0]) begin
             HRDATA = 32'hDEAD_BEEF;
